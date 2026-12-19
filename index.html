@@ -9,6 +9,11 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap');
         
+        :root {
+            --unam-blue: #002b5c;
+            --unam-gold: #c59b27;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f4f7fb;
@@ -17,14 +22,26 @@
         h1, h2, h3, .font-serif {
             font-family: 'Merriweather', serif;
         }
-        .unam-blue { background-color: #002b5c; }
-        .border-unam-gold { border-color: #c59b27; }
+        .unam-blue { background-color: var(--unam-blue); }
+        .border-unam-gold { border-color: var(--unam-gold); }
+
+        /* Barra de progreso de lectura */
+        #scrollProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #002b5c, #c59b27, #f59e0b);
+            z-index: 100;
+            transition: width 0.1s linear;
+        }
 
         /* Animación de entrada para tarjetas */
         @keyframes slideUpFade {
             0% {
                 opacity: 0;
-                transform: translateY(28px) scale(0.97);
+                transform: translateY(24px) scale(0.98);
             }
             100% {
                 opacity: 1;
@@ -33,13 +50,13 @@
         }
         .animate-card {
             opacity: 0;
-            animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: slideUpFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         /* Animación flotante para el ícono del header */
         @keyframes float {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(3deg); }
+            50% { transform: translateY(-7px) rotate(2.5deg); }
         }
         .animate-float {
             animation: float 4.5s ease-in-out infinite;
@@ -47,18 +64,18 @@
 
         /* Animación del Modal */
         @keyframes modalPop {
-            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            0% { opacity: 0; transform: scale(0.94) translateY(14px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .animate-modal {
             animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        /* Tarjeta interactiva con efecto de elevación y borde dorado al hacer hover */
+        /* Tarjeta interactiva */
         .project-card {
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), 
-                        box-shadow 0.3s ease, 
-                        border-color 0.3s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), 
+                        box-shadow 0.32s ease, 
+                        border-color 0.32s ease;
             position: relative;
             overflow: hidden;
         }
@@ -66,15 +83,16 @@
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0;
-            height: 4px;
+            height: 3px;
             background: linear-gradient(90deg, #002b5c, #c59b27);
             transform: scaleX(0);
             transform-origin: left;
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
         }
         .project-card:hover {
             transform: translateY(-6px);
-            box-shadow: 0 20px 30px -10px rgba(0, 43, 92, 0.16);
+            box-shadow: 0 20px 32px -12px rgba(0, 43, 92, 0.18);
             border-color: #cbd5e1;
         }
         .project-card:hover::before {
@@ -89,13 +107,16 @@
 
         /* Botones de filtro activos */
         .filter-btn {
-            transition: all 0.2s ease;
+            transition: all 0.22s ease;
+        }
+        .filter-btn:hover {
+            transform: translateY(-1px);
         }
         .filter-btn.active {
             background-color: #002b5c;
             color: white;
             border-color: #002b5c;
-            box-shadow: 0 4px 12px rgba(0, 43, 92, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 43, 92, 0.22);
         }
 
         /* Canvas de fondo del header */
@@ -106,14 +127,124 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            opacity: 0.45;
+            opacity: 0.5;
+        }
+
+        /* ================= ANIMACIONES TEMÁTICAS POR TARJETA ================= */
+        .theme-banner {
+            height: 76px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .theme-banner svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 1. FitzHugh-Nagumo (pulso dibujándose) */
+        .anim-draw {
+            stroke-dasharray: 260;
+            stroke-dashoffset: 260;
+            animation: drawWave 4s ease-in-out infinite;
+        }
+        @keyframes drawWave {
+            0% { stroke-dashoffset: 260; opacity: 0.3; }
+            50% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: -260; opacity: 0.3; }
+        }
+
+        /* 2. Ultrasonido (onda y barrido) */
+        .anim-scan {
+            animation: scanLine 3.2s ease-in-out infinite alternate;
+        }
+        @keyframes scanLine {
+            0% { transform: translateX(-20px); }
+            100% { transform: translateX(220px); }
+        }
+        .anim-pulse-slow {
+            animation: pulseOpacity 2.4s ease-in-out infinite;
+        }
+        @keyframes pulseOpacity {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 0.9; }
+        }
+
+        /* 3. Elevación / Curvas de nivel */
+        .anim-contour {
+            animation: contourBreath 5s ease-in-out infinite;
+            transform-origin: center;
+        }
+        @keyframes contourBreath {
+            0%, 100% { transform: scale(1); opacity: 0.55; }
+            50% { transform: scale(1.06); opacity: 0.9; }
+        }
+
+        /* 4. Videojuegos / Transformaciones afines */
+        .anim-spin-slow {
+            transform-origin: 150px 38px;
+            animation: spinSlow 9s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 5. Microfluídica (partículas fluyendo) */
+        .anim-flow-1 { animation: flowRight 3.5s linear infinite; }
+        .anim-flow-2 { animation: flowRight 4.5s linear infinite 1s; }
+        .anim-flow-3 { animation: flowRight 3.8s linear infinite 2s; }
+        @keyframes flowRight {
+            0% { transform: translateX(-10px); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateX(310px); opacity: 0; }
+        }
+
+        /* 6. Cubo de Rubik (cuadrícula con rotación sutil) */
+        .anim-tilt {
+            transform-origin: 150px 38px;
+            animation: gentleTilt 6s ease-in-out infinite;
+        }
+        @keyframes gentleTilt {
+            0%, 100% { transform: rotate(-6deg) scale(1); }
+            50% { transform: rotate(6deg) scale(1.04); }
+        }
+
+        /* 7. Cifrado de Hill (parpadeo matricial) */
+        .anim-matrix-cell {
+            animation: matrixBlink 2.8s ease-in-out infinite;
+        }
+        @keyframes matrixBlink {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 0.9; }
+        }
+
+        /* 8. Canal TRPV1 (compuerta abriendo/cerrando) */
+        .anim-gate-left {
+            animation: gateLeft 3.6s ease-in-out infinite;
+        }
+        .anim-gate-right {
+            animation: gateRight 3.6s ease-in-out infinite;
+        }
+        @keyframes gateLeft {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(-8px); }
+        }
+        @keyframes gateRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(8px); }
         }
     </style>
 </head>
 <body class="text-slate-800 flex flex-col min-h-screen">
 
+    <!-- Barra de progreso superior -->
+    <div id="scrollProgress"></div>
+
     <!-- Encabezado Institucional con Fondo de Red Vectorial Animado -->
-    <header class="relative unam-blue text-white border-b-4 border-unam-gold shadow-xl overflow-hidden">
+    <header id="heroHeader" class="relative unam-blue text-white border-b-4 border-unam-gold shadow-xl overflow-hidden">
         <canvas id="matrixCanvas"></canvas>
         
         <div class="relative z-10 max-w-6xl mx-auto px-6 py-12 md:py-16">
@@ -145,7 +276,7 @@
             <p class="text-slate-700 leading-relaxed text-base md:text-lg">
                 Este repositorio reúne los proyectos finales desarrollados por los estudiantes de la materia de 
                 <strong class="text-blue-950">Álgebra Lineal</strong> de la carrera de <strong class="text-blue-950">Física Biomédica</strong> en la 
-                <strong class="text-blue-950">Facultad de Ciencias</strong>. Cada trabajo explora aplicaciones reales de espacios vectoriales, 
+                <strong class="text-blue-950">Facultad de Ciencias, UNAM </strong>. Cada trabajo explora aplicaciones reales de espacios vectoriales, 
                 transformaciones lineales, valores propios y matrices en distintas áreas de la ciencia, la tecnología y la biomedicina.
             </p>
             
@@ -173,7 +304,7 @@
                 >
             </div>
             <!-- Contador -->
-            <div class="text-sm text-slate-500 font-medium bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm" id="projectCount">
+            <div class="text-sm text-slate-500 font-medium bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm transition-all" id="projectCount">
                 Mostrando 8 proyectos
             </div>
         </div>
@@ -211,6 +342,9 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
+            <!-- Banner animado del tema dentro del modal -->
+            <div id="modalThemeBanner" class="theme-banner"></div>
+
             <div class="p-6 md:p-8">
                 <div class="flex items-start gap-4 mb-4">
                     <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-900 flex items-center justify-center shrink-0 text-xl border border-blue-100">
@@ -256,15 +390,89 @@
 
     <!-- Lógica e Información de los Proyectos -->
     <script>
-        // =========================================================================
-        // EDITA AQUÍ LOS ENLACES ("link") A LAS PRESENTACIONES DE TUS ALUMNOS
-        // Ejemplo: "presentaciones/sistemas-dinamicos.pdf" o enlace de Google Drive
-        // =========================================================================
+        // Gráficos SVG animados y sutiles para cada tema
+        const themeAnimations = {
+            1: `<!-- FitzHugh-Nagumo -->
+                <svg viewBox="0 0 300 76" preserveAspectRatio="none">
+                    <line x1="0" y1="38" x2="300" y2="38" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1"/>
+                    <path class="anim-draw" d="M 0 42 L 70 42 Q 90 42 100 18 T 120 58 T 145 42 L 300 42" fill="none" stroke="#002b5c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path class="anim-draw" style="animation-delay:0.8s" d="M 0 42 L 110 42 Q 130 42 140 24 T 160 54 T 185 42 L 300 42" fill="none" stroke="#c59b27" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                </svg>`,
+            2: `<!-- Ultrasonido -->
+                <svg viewBox="0 0 300 76" preserveAspectRatio="none">
+                    <path class="anim-pulse-slow" d="M0 38 Q15 10 30 38 T60 38 T90 38 T120 38 T150 38 T180 38 T210 38 T240 38 T270 38 T300 38" fill="none" stroke="#002b5c" stroke-width="2"/>
+                    <rect class="anim-scan" x="0" y="0" width="24" height="76" fill="rgba(197,155,39,0.2)"/>
+                    <line class="anim-scan" x1="12" y1="0" x2="12" y2="76" stroke="#c59b27" stroke-width="1.5"/>
+                </svg>`,
+            3: `<!-- Elevación / Topografía -->
+                <svg viewBox="0 0 300 76" preserveAspectRatio="xMidYMid slice">
+                    <ellipse class="anim-contour" cx="150" cy="40" rx="120" ry="30" fill="none" stroke="#94a3b8" stroke-width="1"/>
+                    <ellipse class="anim-contour" style="animation-delay:0.4s" cx="150" cy="40" rx="85" ry="22" fill="none" stroke="#002b5c" stroke-width="1.2"/>
+                    <ellipse class="anim-contour" style="animation-delay:0.8s" cx="150" cy="40" rx="50" ry="14" fill="none" stroke="#c59b27" stroke-width="1.5"/>
+                    <circle cx="150" cy="40" r="3" fill="#002b5c"/>
+                </svg>`,
+            4: `<!-- Transformaciones afines -->
+                <svg viewBox="0 0 300 76">
+                    <g stroke="#e2e8f0" stroke-width="1">
+                        <line x1="150" y1="6" x2="150" y2="70"/>
+                        <line x1="40" y1="38" x2="260" y2="38"/>
+                    </g>
+                    <g class="anim-spin-slow">
+                        <rect x="132" y="20" width="36" height="36" rx="4" fill="none" stroke="#002b5c" stroke-width="2"/>
+                        <polygon points="150,14 174,50 126,50" fill="rgba(197,155,39,0.18)" stroke="#c59b27" stroke-width="1.5"/>
+                    </g>
+                </svg>`,
+            5: `<!-- Microfluídica -->
+                <svg viewBox="0 0 300 76" preserveAspectRatio="none">
+                    <path d="M0 18 L300 18 M0 58 L300 58" stroke="#cbd5e1" stroke-width="2"/>
+                    <circle class="anim-flow-1" cx="0" cy="30" r="4" fill="#002b5c"/>
+                    <circle class="anim-flow-2" cx="0" cy="44" r="3.5" fill="#c59b27"/>
+                    <circle class="anim-flow-3" cx="0" cy="36" r="5" fill="#3b82f6" opacity="0.7"/>
+                    <path d="M140 28 C160 28 160 48 140 48" fill="none" stroke="#002b5c" stroke-width="2" stroke-linecap="round"/>
+                </svg>`,
+            6: `<!-- Cubo de Rubik -->
+                <svg viewBox="0 0 300 76">
+                    <g class="anim-tilt">
+                        <rect x="128" y="16" width="14" height="14" rx="2" fill="#002b5c"/>
+                        <rect x="144" y="16" width="14" height="14" rx="2" fill="#c59b27"/>
+                        <rect x="160" y="16" width="14" height="14" rx="2" fill="#cbd5e1"/>
+                        <rect x="128" y="32" width="14" height="14" rx="2" fill="#cbd5e1"/>
+                        <rect x="144" y="32" width="14" height="14" rx="2" fill="#002b5c"/>
+                        <rect x="160" y="32" width="14" height="14" rx="2" fill="#c59b27"/>
+                        <rect x="128" y="48" width="14" height="14" rx="2" fill="#c59b27"/>
+                        <rect x="144" y="48" width="14" height="14" rx="2" fill="#cbd5e1"/>
+                        <rect x="160" y="48" width="14" height="14" rx="2" fill="#002b5c"/>
+                    </g>
+                </svg>`,
+            7: `<!-- Cifrado de Hill -->
+                <svg viewBox="0 0 300 76">
+                    <g font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">
+                        <text class="anim-matrix-cell" x="110" y="28" fill="#002b5c">3</text>
+                        <text class="anim-matrix-cell" style="animation-delay:0.4s" x="135" y="28" fill="#c59b27">17</text>
+                        <text class="anim-matrix-cell" style="animation-delay:0.8s" x="165" y="28" fill="#002b5c">9</text>
+                        <text class="anim-matrix-cell" style="animation-delay:1.2s" x="190" y="28" fill="#64748b">2</text>
+                        <text class="anim-matrix-cell" style="animation-delay:1.4s" x="110" y="54" fill="#c59b27">14</text>
+                        <text class="anim-matrix-cell" style="animation-delay:0.2s" x="135" y="54" fill="#002b5c">5</text>
+                        <text class="anim-matrix-cell" style="animation-delay:1s" x="165" y="54" fill="#64748b">21</text>
+                        <text class="anim-matrix-cell" style="animation-delay:0.6s" x="190" y="54" fill="#002b5c">8</text>
+                    </g>
+                    <path d="M96 14 L88 14 L88 62 L96 62 M204 14 L212 14 L212 62 L204 62" fill="none" stroke="#002b5c" stroke-width="2"/>
+                </svg>`,
+            8: `<!-- Canal TRPV1 -->
+                <svg viewBox="0 0 300 76">
+                    <line x1="0" y1="38" x2="115" y2="38" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="185" y1="38" x2="300" y2="38" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                    <rect class="anim-gate-left" x="122" y="16" width="18" height="44" rx="6" fill="#002b5c"/>
+                    <rect class="anim-gate-right" x="160" y="16" width="18" height="44" rx="6" fill="#c59b27"/>
+                    <circle class="anim-pulse-slow" cx="150" cy="38" r="4" fill="#3b82f6"/>
+                </svg>`
+        };
+
         const proyectos = [
             {
                 id: 1,
                 autores: "Campos López, Sergio Camilo y Medina Travieso, Paloma",
-                tema: "Sistemas dinámicos y Neurociencia. El sistema FitzHugh-Nagumo y su conexión con el álgebra lineal ",
+                tema: "Sistemas dinámicos y Neurociencia. El sistema FitzHugh-Nagumo y su conexión con el álgebra lineal",
                 categoria: "Modelado Matemático",
                 icono: "fa-chart-line",
                 resumen: "Análisis del comportamiento de sistemas que evolucionan en el tiempo mediante análisis local.",
@@ -330,7 +538,7 @@
                 tema: "Aplicación del álgebra lineal al estudio de la activación del canal TRPV1",
                 categoria: "Física Biomédica",
                 icono: "fa-dna",
-                resumen: "Exploración de herramientas de álgebra lineal aplicadas al estudio y análisis de TPRP1 como una compuerta lógica.",
+                resumen: "Exploración de herramientas de álgebra lineal aplicadas al estudio y análisis de TRPV1 como una compuerta lógica.",
                 link: "presentaciones/Janessa.pdf"
             }
         ];
@@ -342,6 +550,14 @@
         const categoryFilters = document.getElementById('categoryFilters');
 
         let activeCategory = 'Todos';
+
+        // Barra de progreso de scroll
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById('scrollProgress').style.width = scrolled + '%';
+        });
 
         // Generar botones de filtro
         const categorias = ['Todos', ...new Set(proyectos.map(p => p.categoria))];
@@ -396,29 +612,33 @@
 
             items.forEach((proyecto, index) => {
                 const card = document.createElement('article');
-                card.className = 'bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between project-card cursor-pointer animate-card';
-                // Retraso escalonado para la animación de entrada
+                card.className = 'bg-white rounded-2xl border border-slate-200/90 flex flex-col justify-between project-card cursor-pointer animate-card';
                 card.style.animationDelay = `${index * 0.06}s`;
                 card.onclick = () => openModal(proyecto);
 
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-                                <i class="fa-solid ${proyecto.icono}"></i>
-                                ${proyecto.categoria}
-                            </span>
-                            <span class="text-xs font-mono text-slate-400">#0${proyecto.id}</span>
+                        <div class="theme-banner">
+                            ${themeAnimations[proyecto.id] || ''}
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2.5 leading-snug">
-                            ${proyecto.tema}
-                        </h3>
-                        <p class="text-sm text-slate-600 mb-5 flex items-start gap-2">
-                            <i class="fa-solid fa-user-graduate text-amber-600/80 mt-1 text-xs"></i>
-                            <span>${proyecto.autores}</span>
-                        </p>
+                        <div class="p-6 pb-2">
+                            <div class="flex items-center justify-between mb-3.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                                    <i class="fa-solid ${proyecto.icono}"></i>
+                                    ${proyecto.categoria}
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">#0${proyecto.id}</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2.5 leading-snug">
+                                ${proyecto.tema}
+                            </h3>
+                            <p class="text-sm text-slate-600 mb-4 flex items-start gap-2">
+                                <i class="fa-solid fa-user-graduate text-amber-600/80 mt-1 text-xs"></i>
+                                <span>${proyecto.autores}</span>
+                            </p>
+                        </div>
                     </div>
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-blue-900">
+                    <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-blue-900 bg-slate-50/40">
                         <span>Ver detalles y presentación</span>
                         <i class="fa-solid fa-arrow-right text-xs card-arrow"></i>
                     </div>
@@ -437,6 +657,7 @@
             document.getElementById('modalAuthors').textContent = proyecto.autores;
             document.getElementById('modalDescription').textContent = proyecto.resumen;
             document.getElementById('modalIcon').className = `fa-solid ${proyecto.icono}`;
+            document.getElementById('modalThemeBanner').innerHTML = themeAnimations[proyecto.id] || '';
             
             const linkBtn = document.getElementById('modalLink');
             if (proyecto.link === "#" || !proyecto.link) {
@@ -464,7 +685,6 @@
             if (e.target === modal) closeModal();
         });
 
-        // Cerrar modal con tecla ESC
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
                 closeModal();
@@ -472,11 +692,23 @@
         });
 
         // =========================================================================
-        // ANIMACIÓN DE RED VECTORIAL EN EL ENCABEZADO (HTML5 CANVAS)
+        // ANIMACIÓN INTERACTIVA DE RED VECTORIAL EN EL ENCABEZADO
         // =========================================================================
+        const header = document.getElementById('heroHeader');
         const canvas = document.getElementById('matrixCanvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
+        let mouse = { x: null, y: null };
+
+        header.addEventListener('mousemove', (e) => {
+            const rect = header.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+        });
+        header.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth;
@@ -485,14 +717,14 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        const particleCount = 38;
+        const particleCount = 42;
         for (let i = 0; i < particleCount; i++) {
             particles.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                vx: (Math.random() - 0.5) * 0.6,
-                vy: (Math.random() - 0.5) * 0.6,
-                radius: Math.random() * 2 + 1.5
+                vx: (Math.random() - 0.5) * 0.55,
+                vy: (Math.random() - 0.5) * 0.55,
+                radius: Math.random() * 2 + 1.4
             });
         }
 
@@ -505,6 +737,19 @@
 
                 if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
                 if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                // Conexión sutil con el cursor
+                if (mouse.x !== null && mouse.y !== null) {
+                    const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (md < 140) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.strokeStyle = `rgba(197, 155, 39, ${0.4 * (1 - md / 140)})`;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+                }
 
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
